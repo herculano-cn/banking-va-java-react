@@ -1,0 +1,2 @@
+17:50:40 PGMEXTRT INFO  INICIO DO PROCESSAMENTO DO EXTRATO DE CREDITO                                                               
+17:50:40 PGMEXTRT INFO  FIM PROCESSAMENTO. OPR:       0 LIN:       8 ERR:     0                                                     

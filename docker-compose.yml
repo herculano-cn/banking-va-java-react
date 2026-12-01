@@ -1,0 +1,55 @@
+version: '3.9'
+
+# Banco AIR Credit Operations — Docker Compose
+# Modernized from banking-va-cobol (COBOL + JCL + Shell)
+# Stack: Spring Boot 3 + SQLite + Next.js 14
+
+services:
+  # ── Backend: Spring Boot 3 + SQLite ────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: bancoair-backend:latest
+    container_name: bancoair-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - bancoair-data:/app/data
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:sqlite:/app/data/bancoair.db
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=none
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api-docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  # ── Frontend: Next.js 14 ────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://backend:8080
+    image: bancoair-frontend:latest
+    container_name: bancoair-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:8080
+      - NODE_ENV=production
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  bancoair-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data

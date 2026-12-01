@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: credit-operations
+
+  datasource:
+    url: jdbc:sqlite:./data/bancoair.db
+    driver-class-name: org.sqlite.JDBC
+
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  batch:
+    jdbc:
+      initialize-schema: never
+    job:
+      enabled: false   # jobs are triggered via REST, not on startup
+
+  flyway:
+    enabled: false
+
+  sql:
+    init:
+      mode: always
+      schema-locations:
+        - classpath:db/migration/V1__create_tables.sql
+        - classpath:db/migration/V2__seed_data.sql
+        - classpath:db/migration/V3__spring_batch_schema.sql
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    br.com.bancoair: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: ./logs/bancoair.log
+
+bancoair:
+  statement:
+    line-width: 132
+    default-agency: "0042"
+  batch:
+    chunk-size: 50
+    cron: "0 0 22 * * *"   # nightly at 22:00 — mirrors JCL window

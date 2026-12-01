@@ -1,0 +1,7 @@
+{
+  "/statements/generate/page": "app/statements/generate/page.js",
+  "/statements/log/page": "app/statements/log/page.js",
+  "/page": "app/page.js",
+  "/operations/new/page": "app/operations/new/page.js",
+  "/operations/page": "app/operations/page.js"
+}
