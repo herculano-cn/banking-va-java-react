@@ -42,8 +42,9 @@ public class GoogleIdTokenConfiguration {
             boolean recognizedIssuer = GOOGLE_ISSUER.equals(issuer) || GOOGLE_LEGACY_ISSUER.equals(issuer);
             boolean correctAudience = jwt.getAudience() != null && jwt.getAudience().contains(clientId);
             boolean hasExpiry = jwt.getExpiresAt() != null;
-            boolean authorizedPartyMatches = jwt.getAudience() == null || jwt.getAudience().size() <= 1
-                    || clientId.equals(jwt.getClaimAsString("azp"));
+            String authorizedParty = jwt.getClaimAsString("azp");
+            boolean authorizedPartyMatches = (authorizedParty == null || clientId.equals(authorizedParty))
+                    && (jwt.getAudience() == null || jwt.getAudience().size() <= 1 || authorizedParty != null);
             if (recognizedIssuer && correctAudience && hasExpiry && authorizedPartyMatches) {
                 return OAuth2TokenValidatorResult.success();
             }

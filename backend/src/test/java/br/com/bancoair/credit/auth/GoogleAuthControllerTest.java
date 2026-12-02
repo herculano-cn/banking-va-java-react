@@ -80,6 +80,15 @@ class GoogleAuthControllerTest {
     }
 
     @Test
+    void validatesAuthorizedPartyWheneverPresentAndRequiresItForMultipleAudiences() throws Exception {
+        Instant expiresAt = Instant.now().plusSeconds(300);
+        assertUnauthorized(token(List.of(CLIENT_ID), "https://accounts.google.com", expiresAt, "another-client"));
+        assertUnauthorized(token(List.of(CLIENT_ID, "another-audience"), "https://accounts.google.com", expiresAt, null));
+        new GoogleIdTokenService(localDecoder()).validate(
+                token(List.of(CLIENT_ID, "another-audience"), "https://accounts.google.com", expiresAt, CLIENT_ID));
+    }
+
+    @Test
     void missingClientIdFailsConfigurationWithoutExposingConfigurationValue() {
         GoogleIdTokenConfiguration configuration = new GoogleIdTokenConfiguration();
         assertThatThrownBy(() -> configuration.googleJwtDecoder(new GoogleIdTokenConfiguration.GoogleAuthProperties(" ")))
@@ -120,14 +129,21 @@ class GoogleAuthControllerTest {
     }
 
     private static String token(String audience, String issuer, Instant expiresAt) throws Exception {
+        return token(List.of(audience), issuer, expiresAt, null);
+    }
+
+    private static String token(List<String> audiences, String issuer, Instant expiresAt, String authorizedParty)
+            throws Exception {
         var claims = org.springframework.security.oauth2.jwt.JwtClaimsSet.builder()
                 .issuer(issuer)
                 .subject("google-user-subject")
-                .audience(List.of(audience))
+                .audience(audiences)
                 .issuedAt(expiresAt.isBefore(Instant.now()) ? expiresAt.minusSeconds(30) : Instant.now().minusSeconds(1))
                 .expiresAt(expiresAt)
                 .claim("email", "test@example.invalid")
-                .build();
+                .claims(claimSet -> {
+                    if (authorizedParty != null) claimSet.put("azp", authorizedParty);
+                }).build();
         return encoder.encode(JwtEncoderParameters.from(org.springframework.security.oauth2.jwt.JwsHeader
                 .with(org.springframework.security.oauth2.jose.jws.SignatureAlgorithm.RS256)
                 .keyId("test-key").build(), claims)).getTokenValue();
