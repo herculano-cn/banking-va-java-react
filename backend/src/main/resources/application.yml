@@ -53,6 +53,9 @@ logging:
     name: ./logs/bancoair.log
 
 bancoair:
+  auth:
+    google:
+      client-id: ${GOOGLE_OAUTH_CLIENT_ID:}
   statement:
     line-width: 132
     default-agency: "0042"
