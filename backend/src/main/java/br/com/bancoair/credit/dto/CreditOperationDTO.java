@@ -35,13 +35,27 @@ public record CreditOperationDTO(
         @JsonFormat(pattern = "dd/MM/yyyy")
         LocalDate nextDueDate,
         String status,
-        String statusDescription
+        String statusDescription,
+        BigDecimal principalAmortized,
+        BigDecimal amortizationPercentage,
+        PaymentProgressStatus paymentProgressStatus
 ) {
     /**
      * Factory method that maps entity → DTO with modality and status decoding.
      * Equivalent to PGMLECRD paragraph 2100-MOVER-RESULTADO + 2200-DECODIFICAR-MODALIDADE.
      */
     public static CreditOperationDTO from(br.com.bancoair.credit.domain.CreditOperation op) {
+        return from(op, null, null);
+    }
+
+    /**
+     * Maps an operation together with authoritative financial progress supplied by an integration.
+     * The existing entity-only factory intentionally leaves this information unavailable.
+     */
+    public static CreditOperationDTO from(
+            br.com.bancoair.credit.domain.CreditOperation op,
+            BigDecimal principalAmortized,
+            PaymentProgressStatus paymentProgressStatus) {
         CreditModalityEnum modality = CreditModalityEnum.fromCode(op.getModalityCode());
         OperationStatusEnum status  = OperationStatusEnum.fromCode(op.getStatus());
         return new CreditOperationDTO(
@@ -55,7 +69,10 @@ public record CreditOperationDTO(
                 op.getOutstandingBalance(),
                 op.getNextDueDate(),
                 op.getStatus(),
-                status.getDisplayName().trim()
+                status.getDisplayName().trim(),
+                principalAmortized,
+                AmortizationProgress.percentage(principalAmortized, op.getOriginalValue()),
+                paymentProgressStatus
         );
     }
 }

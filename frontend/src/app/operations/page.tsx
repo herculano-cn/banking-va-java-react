@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { listOperations, CreditOperation } from '@/lib/api';
+import AmortizationProgress from '@/components/AmortizationProgress';
+import { sortByAmortization, SortDirection } from '@/lib/amortization';
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   A: { label: 'Active',     cls: 'badge-green' },
@@ -32,7 +34,7 @@ function KpiCard({ label, value, sub, color }: { label: string; value: string; s
 function EmptyState({ hasQuery }: { hasQuery: boolean }) {
   return (
     <tr>
-      <td colSpan={8}>
+      <td colSpan={9}>
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.2}>
@@ -59,6 +61,7 @@ export default function OperationsPage() {
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   const search = async () => {
     if (!account.trim()) return;
@@ -81,12 +84,13 @@ export default function OperationsPage() {
   const active      = ops.filter(o => o.status === 'A').length;
   const delinquent  = ops.filter(o => o.status === 'I').length;
   const totalBalance = ops.reduce((s, o) => s + (o.outstandingBalance || 0), 0);
+  const sortedOps = useMemo(() => sortByAmortization(ops, sortDirection), [ops, sortDirection]);
 
   return (
     <div className="space-y-6">
       {/* Page header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-slate-900">Credit Operations</h1>
           <p className="text-sm text-slate-500 mt-0.5">Query the credit portfolio by account</p>
         </div>
@@ -100,8 +104,8 @@ export default function OperationsPage() {
 
       {/* Search */}
       <div className="card p-4">
-        <div className="flex gap-3 items-end">
-          <div className="flex-1 max-w-xs">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-end">
+          <div className="w-full flex-1 sm:max-w-xs">
             <label className="form-label">Account Number</label>
             <input
               type="text"
@@ -113,7 +117,7 @@ export default function OperationsPage() {
               className="form-input font-mono"
             />
           </div>
-          <button onClick={search} disabled={loading} className="btn-primary">
+          <button onClick={search} disabled={loading} className="btn-primary self-start sm:self-auto">
             {loading ? (
               <>
                 <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -165,7 +169,7 @@ export default function OperationsPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="data-table">
+          <table className="data-table w-max min-w-full">
             <thead>
               <tr>
                 <th>Contract</th>
@@ -176,12 +180,23 @@ export default function OperationsPage() {
                 <th className="right">Outstanding Bal.</th>
                 <th className="center">Next Due</th>
                 <th className="center">Status</th>
+                <th aria-sort={sortDirection === 'asc' ? 'ascending' : 'descending'}>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    aria-label={`Sort by amortization percentage, currently ${sortDirection === 'asc' ? 'ascending' : 'descending'}`}
+                    onClick={() => setSortDirection(current => current === 'asc' ? 'desc' : 'asc')}
+                  >
+                    Amortization progress
+                    <span aria-hidden="true">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-16">
+                  <td colSpan={9} className="text-center py-16">
                     <div className="inline-flex items-center gap-2 text-slate-500 text-sm">
                       <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -194,7 +209,7 @@ export default function OperationsPage() {
               ) : ops.length === 0 ? (
                 <EmptyState hasQuery={hasSearched} />
               ) : (
-                ops.map((op, i) => {
+                sortedOps.map((op, i) => {
                   const st = STATUS[op.status] ?? { label: op.status, cls: 'badge-slate' };
                   return (
                     <tr key={i}>
@@ -219,6 +234,9 @@ export default function OperationsPage() {
                       <td className="center">
                         <span className={st.cls}>{st.label}</span>
                       </td>
+                      <td>
+                        <AmortizationProgress operation={op} />
+                      </td>
                     </tr>
                   );
                 })
@@ -231,7 +249,7 @@ export default function OperationsPage() {
                     {ops.length} operation{ops.length !== 1 ? 's' : ''}
                   </td>
                   <td className="right font-bold text-slate-900">{BRL(totalBalance)}</td>
-                  <td colSpan={2} />
+                  <td colSpan={3} />
                 </tr>
               </tfoot>
             )}

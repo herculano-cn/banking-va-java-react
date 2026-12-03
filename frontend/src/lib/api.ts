@@ -23,7 +23,12 @@ export interface CreditOperation {
   nextDueDate:        string;  // DD/MM/YYYY
   status:             string;
   statusDescription:  string;
+  principalAmortized?: number | null;
+  amortizationPercentage?: number | null;
+  paymentProgressStatus?: PaymentProgressStatus | null;
 }
+
+export type PaymentProgressStatus = 'UP_TO_DATE' | 'NO_DUE_DATE' | 'OVERDUE_UNPAID';
 
 export interface CreditOperationRequest {
   accountNumber:     string;
