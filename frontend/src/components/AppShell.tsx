@@ -61,11 +61,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-slate-50 md:h-screen md:flex-row md:overflow-hidden">
       {/* ── Sidebar ─────────────────────────────────────────────── */}
-      <aside className="w-64 bg-slate-900 flex flex-col flex-shrink-0">
+      <aside className="w-full bg-slate-900 flex flex-col flex-shrink-0 md:h-screen md:w-64">
         {/* Logo */}
-        <div className="px-5 py-5 border-b border-slate-700/60">
+        <div className="px-4 py-3 border-b border-slate-700/60 md:px-5 md:py-5">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/30 flex-shrink-0">
               <BankIcon />
@@ -78,8 +78,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-5 space-y-0.5 overflow-y-auto">
-          <p className="section-title mb-3">Main Menu</p>
+        <nav aria-label="Main navigation" className="flex flex-1 gap-1 overflow-x-auto px-3 py-2 md:block md:space-y-0.5 md:overflow-y-auto md:py-5">
+          <p className="section-title mb-3 hidden md:block">Main Menu</p>
           {navItems.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -89,7 +89,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group ${
+                className={`flex flex-shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 group md:mb-0.5 md:gap-3 md:py-2.5 md:text-sm ${
                   isActive
                     ? 'bg-blue-600 text-white shadow-md shadow-blue-900/30'
                     : 'text-slate-400 hover:bg-slate-800 hover:text-white'
@@ -106,7 +106,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         {/* Footer */}
-        <div className="px-4 py-4 border-t border-slate-700/60 space-y-2">
+        <div className="hidden px-4 py-4 border-t border-slate-700/60 space-y-2 md:block">
           <div className="flex items-center gap-2 px-2">
             <span className="inline-flex w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0 ring-2 ring-emerald-400/30" />
             <span className="text-xs text-slate-400 font-medium">System Online</span>
@@ -118,9 +118,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* ── Main Area ───────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top bar */}
-        <header className="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between flex-shrink-0">
+        <header className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3.5 md:px-8">
           <div className="flex items-center gap-3 min-w-0">
             {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-sm min-w-0">
@@ -155,8 +155,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto">
-          <div className="p-8">
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+          <div className="min-w-0 p-4 md:p-8">
             {children}
           </div>
         </main>
